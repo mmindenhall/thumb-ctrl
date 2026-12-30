@@ -1,0 +1,19 @@
+Peripheral: CYCPLUS BC2 19657 didDiscoverCharacteristics: [Manufacturer Name String, Model Number String, Serial Number String, Hardware Revision String, Firmware Revision String, Software Revision String] for: Device Information 
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Manufacturer Name String to: 435943504C5553
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Model Number String to: 424332
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Hardware Revision String to: 312E30
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Firmware Revision String to: 31352E332E30
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Software Revision String to: 312E322E30
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Model Number String to: 424332
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Manufacturer Name String to: 435943504C5553
+Peripheral: CYCPLUS BC2 19657 didDiscoverCharacteristics: [8EC90003-F315-4F60-9FB8-838830DAEA50] for: FE59 
+Peripheral: CYCPLUS BC2 19657 didDiscoverCharacteristics: [Manufacturer Name String, Model Number String, Serial Number String, Hardware Revision String, Firmware Revision String, Software Revision String] for: Device Information 
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Manufacturer Name String to: 435943504C5553
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Model Number String to: 424332
+Peripheral: CYCPLUS BC2 19657 didDiscoverCharacteristics: [Manufacturer Name String, Model Number String, Serial Number String, Hardware Revision String, Firmware Revision String, Software Revision String] for: Device Information 
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Manufacturer Name String to: 435943504C5553
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Model Number String to: 424332
+Peripheral: CYCPLUS BC2 19657 didDiscoverCharacteristics: [Manufacturer Name String, Model Number String, Serial Number String, Hardware Revision String, Firmware Revision String, Software Revision String] for: Device Information 
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Manufacturer Name String to: 435943504C5553
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Model Number String to: 424332
+Peripheral: CYCPLUS BC2 19657 didUpdateValueFor: Software Revision String to: 312E322E30
