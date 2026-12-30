@@ -1,0 +1,393 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#162925, #edf6f3);
+  --muted: light-dark(#49615c, #adc4bd);
+  --brand: light-dark(#086958, #80ebd1);
+  --onbrand: light-dark(#fff, #073b30);
+  --tint: light-dark(#d3ebe4, #234b41);
+  --panel: light-dark(#fff, #1b2e2b);
+  --base: light-dark(#f1f6f3, #101e1c);
+  --line: light-dark(#cedcd6, #3d544f);
+  --red: light-dark(#a4352b, #ffafa1);
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--base);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: inherit;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+pre {
+  margin: 0;
+}
+h1 {
+  font-size: 1.8rem;
+  letter-spacing: -0.6px;
+}
+h2 {
+  font-size: 1.22rem;
+}
+h3 {
+  font-size: 1.02rem;
+}
+a,
+summary,
+strong {
+  color: var(--brand);
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+small,
+.muted {
+  color: var(--muted);
+}
+small {
+  font-size: 0.86rem;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  padding: 9px 12px;
+  min-width: 0;
+}
+button {
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--brand);
+  border-radius: 22px;
+  padding-inline: 17px;
+}
+button.primary {
+  color: var(--onbrand);
+  background: var(--brand);
+  border-color: transparent;
+}
+button:hover:not(:disabled) {
+  box-shadow: 0 0 0 2px var(--brand);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.danger,
+.error,
+#notice {
+  color: var(--red);
+}
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--brand);
+}
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+#timing .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+}
+#timing .field {
+  position: relative;
+}
+.hint button {
+  border: 1px solid currentColor;
+  background: var(--tint);
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 15px;
+}
+.hint [role="tooltip"] {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+  inset: 29px 0 auto;
+  padding: 12px;
+  background: var(--ink);
+  color: var(--base);
+  font-weight: 400;
+  border-radius: 12px;
+}
+.hint:hover [role="tooltip"],
+.hint:focus-within [role="tooltip"] {
+  display: block;
+}
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 550;
+  font-size: 0.93rem;
+}
+.field input,
+.field select {
+  width: 100%;
+  font-weight: 400;
+}
+pre,
+code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre {
+  font: 13px/1.75 monospace;
+  max-height: 440px;
+  overflow: auto;
+}
+code {
+  user-select: all;
+}
+#notice {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  background: var(--panel);
+  border: 1px solid;
+  border-radius: 12px;
+  padding: 10px 15px;
+  margin-bottom: 15px;
+  overflow-wrap: anywhere;
+}
+#setup:not(:empty) {
+  margin-bottom: 18px;
+}
+#setup details {
+  border-color: var(--brand);
+}
+.shell {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  max-width: 1210px;
+  margin: auto;
+  min-height: 100vh;
+}
+aside {
+  padding: 35px 20px;
+  background: linear-gradient(150deg, var(--tint), transparent 85%);
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 650;
+  font-size: 1.3rem;
+}
+nav {
+  display: grid;
+  gap: 5px;
+  margin: 30px 0;
+}
+nav a {
+  color: inherit;
+  text-decoration: none;
+  padding: 11px 15px;
+  border-radius: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+nav a[aria-current],
+nav a:hover {
+  color: var(--onbrand);
+  background: var(--brand);
+}
+main {
+  padding: 36px clamp(16px, 4vw, 54px);
+  min-width: 0;
+}
+section,
+.card {
+  min-width: 0;
+}
+.card {
+  border-radius: 18px;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.grow {
+  flex: 1;
+  min-width: 130px;
+}
+.spread {
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 14px;
+}
+.pill,
+.key {
+  background: var(--tint);
+  color: var(--brand);
+  font-weight: 650;
+  padding: 5px 12px;
+  border-radius: 18px;
+}
+.key {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 20px;
+  padding: 0;
+}
+.key.on {
+  background: var(--brand);
+  color: var(--onbrand);
+}
+.mapping {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+.mapping small {
+  display: block;
+}
+.divider {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.stat {
+  font-size: 1.5rem;
+  display: block;
+}
+fieldset {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+legend {
+  font-weight: bold;
+  color: var(--brand);
+}
+dialog {
+  color: inherit;
+  background: var(--base);
+  border: none;
+  border-radius: 20px;
+  width: min(670px, 95vw);
+  max-height: 92vh;
+  padding: 22px;
+}
+dialog::backdrop {
+  background: #081e1bb0;
+}
+dialog footer {
+  position: sticky;
+  bottom: -22px;
+  background: var(--base);
+  padding-block: 14px;
+  margin-bottom: -15px;
+  justify-content: flex-end;
+}
+dialog .error:empty {
+  display: none;
+}
+.popup {
+  width: 354px;
+  font-size: 14px;
+}
+.popup header {
+  padding: 15px 16px 0;
+  font-size: 17px;
+}
+.popup header button {
+  margin-left: auto;
+}
+.popup main {
+  padding: 16px;
+}
+.popup .card {
+  padding: 14px;
+}
+.popup .stack {
+  gap: 11px;
+}
+.popup button {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.popup h2 {
+  font-size: 16px;
+}
+.popup .key {
+  width: 32px;
+  height: 32px;
+}
+.popup .mapping small {
+  font-size: 12px;
+}
+@media (max-width: 790px) {
+  .shell {
+    display: block;
+  }
+  aside {
+    padding: 16px 16px 0;
+  }
+  aside small {
+    display: none;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+    margin: 16px 0 0;
+    padding: 4px;
+    scrollbar-width: thin;
+  }
+  nav a {
+    padding: 8px 12px;
+  }
+  .shell main {
+    padding: 18px;
+  }
+  .shell .card {
+    padding: 16px;
+  }
+  h1 {
+    font-size: 1.5rem;
+  }
+}

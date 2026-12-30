@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Thumb Ctrl</string>
+    <string name="key_service_description">Lets your controller buttons send D-pad, Back, Home and Recents actions to the app in front. Thumb Ctrl does not read screen content.</string>
+</resources>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#193e54"/><stop offset="1" stop-color="#081929"/>
+    </linearGradient>
+    <linearGradient id="hand" x1="0.35" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#c9fff0"/><stop offset="0.48" stop-color="#69f4ce"/><stop offset="1" stop-color="#16c4ad"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#tile)"/>
+  <g transform="rotate(-9 512 512)">
+    <path d="M234 516Q234 482 266 462C364 402 427 313 442 195C447 156 474 141 506 151C610 183 596 324 548 422H773C869 422 880 543 792 560C877 575 862 686 780 688C840 728 801 820 727 820H422C371 820 338 793 292 780L264 772Q234 764 234 732Z" fill="url(#hand)"/>
+    <g fill="none" stroke="#10283a" stroke-width="37" stroke-linecap="round">
+      <path d="M822 560H694M813 689H674"/>
+    </g>
+    <path d="M430 519Q430 499 450 499H487Q507 499 507 519V575H563Q583 575 583 595V632Q583 652 563 652H507V708Q507 728 487 728H450Q430 728 430 708V652H374Q354 652 354 632V595Q354 575 374 575H430Z" fill="#0d2b3a"/>
+    <g stroke="#ffd363" stroke-width="42" stroke-linecap="round">
+      <path d="M681 248L726 181M725 329L809 311M313 285L258 232"/>
+    </g>
+  </g>
+</svg>

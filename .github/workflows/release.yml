@@ -1,0 +1,186 @@
+name: Build or draft release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version (major.minor.patch)
+        required: true
+        type: string
+      build_number:
+        description: Increasing Android version code
+        type: string
+        required: true
+      draft:
+        description: Create a draft GitHub Release (requires Android signing)
+        type: boolean
+        default: false
+      prerelease:
+        description: Mark draft as a prerelease
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+env:
+  VERSION: ${{ inputs.version }}
+  BUILD_NUMBER: ${{ inputs.build_number }}
+  FLUTTER_VERSION: 3.50.4
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate version inputs
+        run: |
+          [[ $VERSION =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ $BUILD_NUMBER =~ ^[1-9][0-9]{0,8}$ ]]
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test test/*.test.mjs
+  package:
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - if: runner.os == 'Linux'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: flutter pub get --enforce-lockfile
+      - run: mkdir dist
+      - name: Package unpacked Chrome extension
+        if: runner.os == 'Linux'
+        run: |
+          bash tool/build_extension.sh "$VERSION"
+          cp "build/dist/ThumbCtrl-$VERSION-chrome.zip" dist/
+      - name: Android APK
+        if: runner.os == 'Linux'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          DRAFT: ${{ inputs.draft }}
+        run: |
+          set -euo pipefail
+          args=(--build-name="$VERSION" --build-number="$BUILD_NUMBER" --no-pub)
+          if [[ -n "$KEYSTORE" ]]; then
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+            trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
+            printf %s "$KEYSTORE" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+            flutter build apk --release "${args[@]}"
+            cp build/app/outputs/flutter-apk/app-release.apk "dist/ThumbCtrl-$VERSION-android.apk"
+          elif [[ "$DRAFT" == true ]]; then
+            echo '::error::Configure the Android release keystore before drafting a release.'
+            exit 1
+          else
+            flutter build apk --debug "${args[@]}"
+            cp build/app/outputs/flutter-apk/app-debug.apk "dist/ThumbCtrl-$VERSION-android-debug.apk"
+          fi
+      - name: macOS application
+        if: runner.os == 'macOS'
+        run: flutter build macos --release --no-pub --build-name="$VERSION" --build-number="$BUILD_NUMBER"
+      - name: Package macOS and optionally notarize
+        if: runner.os == 'macOS'
+        env:
+          CERT: ${{ secrets.MACOS_P12_BASE64 }}
+          PASSWORD: ${{ secrets.MACOS_P12_PASSWORD }}
+          IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          app='build/macos/Build/Products/Release/Thumb Ctrl.app'
+          suffix=-adhoc
+          if [[ -n "$CERT" ]]; then
+            keychain="$RUNNER_TEMP/release.keychain-db"
+            p12="$RUNNER_TEMP/cert.p12"
+            trap 'rm -f "$p12"; security delete-keychain "$keychain"' EXIT
+            pw=$(openssl rand -hex 24)
+            security create-keychain -p "$pw" "$keychain"
+            security unlock-keychain -p "$pw" "$keychain"
+            security list-keychains -d user -s "$keychain" login.keychain-db
+            printf %s "$CERT" | base64 -D > "$p12"
+            security import "$p12" -k "$keychain" -P "$PASSWORD" -T /usr/bin/codesign
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pw" "$keychain"
+            sign() { codesign --force --options runtime --timestamp --sign "$IDENTITY" "$1"; }
+            while IFS= read -r -d '' item; do sign "$item"; done < <(find "$app/Contents/Frameworks" -depth \( -name '*.dylib' -o -name '*.framework' \) -print0)
+            sign "$app"
+            codesign --verify --deep --strict "$app"
+            ditto -c -k --keepParent "$app" "$RUNNER_TEMP/submit.zip"
+            xcrun notarytool submit "$RUNNER_TEMP/submit.zip" --apple-id "$APPLE_ID" --team-id "$TEAM" --password "$APP_PASSWORD" --wait
+            xcrun stapler staple "$app"
+            suffix=''
+          fi
+          ditto -c -k --keepParent "$app" "dist/ThumbCtrl-$VERSION-macos$suffix.zip"
+      - name: Windows application
+        if: runner.os == 'Windows'
+        run: flutter build windows --release --no-pub --build-name=$env:VERSION --build-number=$env:BUILD_NUMBER
+      - name: Package Windows and optionally sign
+        if: runner.os == 'Windows'
+        env:
+          CERT: ${{ secrets.WINDOWS_PFX_BASE64 }}
+          PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+        run: |
+          $dir = 'build/windows/x64/runner/Release'
+          $suffix = '-unsigned'
+          if ($env:CERT) {
+            $pfx = Join-Path $env:RUNNER_TEMP 'sign.pfx'
+            try {
+              [IO.File]::WriteAllBytes($pfx,[Convert]::FromBase64String($env:CERT))
+              $tool = Get-ChildItem 'C:/Program Files (x86)/Windows Kits/10/bin/*/x64/signtool.exe' | Sort-Object FullName -Descending | Select-Object -First 1
+              & $tool.FullName sign /fd SHA256 /td SHA256 /tr http://timestamp.digicert.com /f $pfx /p $env:PASSWORD "$dir/thumbctrl.exe"
+              if ($LASTEXITCODE) { throw 'Signing failed' }
+              $suffix = ''
+            } finally { Remove-Item $pfx -ErrorAction SilentlyContinue }
+          }
+          Compress-Archive -Path "$dir/*" -DestinationPath "dist/ThumbCtrl-$env:VERSION-windows-x64$suffix.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ runner.os }}
+          path: dist/*
+          if-no-files-found: error
+  draft:
+    needs: package
+    if: inputs.draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: dist
+      - name: Create draft only
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          sha256sum ThumbCtrl-* > SHA256SUMS
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Thumb Ctrl $VERSION" --draft --prerelease="$PRERELEASE" --generate-notes ThumbCtrl-* SHA256SUMS

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Thumb Ctrl",
+  "version": "0.1.0",
+  "minimum_chrome_version": "121",
+  "description": "Use CYCPLUS BC2 controllers for playback in YouTube TV, YouTube and YouTube Music.",
+  "permissions": ["offscreen", "scripting", "storage"],
+  "host_permissions": [
+    "https://tv.youtube.com/*",
+    "https://www.youtube.com/*",
+    "https://music.youtube.com/*",
+    "http://100.115.92.2/*"
+  ],
+  "icons": { "128": "mark.png" },
+  "action": { "default_title": "Thumb Ctrl", "default_popup": "popup.html" },
+  "background": { "service_worker": "launch.js", "type": "module" },
+  "options_page": "settings.html"
+}
