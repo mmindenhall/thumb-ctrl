@@ -1,4 +1,4 @@
-package com.mmindenhall.thumbctrl
+package com.snowlionworks.thumbctrl
 
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint

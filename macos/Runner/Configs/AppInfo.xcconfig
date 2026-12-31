@@ -8,7 +8,7 @@
 PRODUCT_NAME = Thumb Ctrl
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.mmindenhall.thumbctrl
+PRODUCT_BUNDLE_IDENTIFIER = com.snowlionworks.thumbctrl
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.mmindenhall. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 Mark Mindenhall. All rights reserved.

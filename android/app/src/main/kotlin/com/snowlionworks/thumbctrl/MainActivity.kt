@@ -1,4 +1,4 @@
-package com.mmindenhall.thumbctrl
+package com.snowlionworks.thumbctrl
 
 import android.content.Context
 import android.content.Intent

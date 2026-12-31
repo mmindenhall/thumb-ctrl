@@ -18,7 +18,7 @@ if (releaseSigning.values.any { it != null }) {
 }
 
 android {
-    namespace = "com.mmindenhall.thumbctrl"
+    namespace = "com.snowlionworks.thumbctrl"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.mmindenhall.thumbctrl"
+        applicationId = "com.snowlionworks.thumbctrl"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

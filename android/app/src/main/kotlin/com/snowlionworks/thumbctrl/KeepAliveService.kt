@@ -1,4 +1,4 @@
-package com.mmindenhall.thumbctrl
+package com.snowlionworks.thumbctrl
 
 import android.app.Notification
 import android.app.NotificationChannel
