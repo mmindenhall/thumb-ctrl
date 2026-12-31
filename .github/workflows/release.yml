@@ -157,7 +157,20 @@ jobs:
             } finally { Remove-Item $pfx -ErrorAction SilentlyContinue }
           }
           Compress-Archive -Path "$dir/*" -DestinationPath "dist/ThumbCtrl-$env:VERSION-windows-x64$suffix.zip"
-      - uses: actions/upload-artifact@v4
+      - if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-Android
+          path: dist/*.apk
+          if-no-files-found: error
+      - if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-Chrome
+          path: dist/*-chrome.zip
+          if-no-files-found: error
+      - if: runner.os != 'Linux'
+        uses: actions/upload-artifact@v4
         with:
           name: package-${{ runner.os }}
           path: dist/*
