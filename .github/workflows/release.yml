@@ -107,9 +107,9 @@ jobs:
           CERT: ${{ secrets.MACOS_P12_BASE64 }}
           PASSWORD: ${{ secrets.MACOS_P12_PASSWORD }}
           IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          API_KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: |
           set -euo pipefail
           app='build/macos/Build/Products/Release/Thumb Ctrl.app'
@@ -117,7 +117,8 @@ jobs:
           if [[ -n "$CERT" ]]; then
             keychain="$RUNNER_TEMP/release.keychain-db"
             p12="$RUNNER_TEMP/cert.p12"
-            trap 'rm -f "$p12"; security delete-keychain "$keychain"' EXIT
+            p8="$RUNNER_TEMP/notary.p8"
+            trap 'rm -f "$p12" "$p8"; security delete-keychain "$keychain"' EXIT
             pw=$(openssl rand -hex 24)
             security create-keychain -p "$pw" "$keychain"
             security unlock-keychain -p "$pw" "$keychain"
@@ -125,12 +126,13 @@ jobs:
             printf %s "$CERT" | base64 -D > "$p12"
             security import "$p12" -k "$keychain" -P "$PASSWORD" -T /usr/bin/codesign
             security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pw" "$keychain"
-            sign() { codesign --force --options runtime --timestamp --sign "$IDENTITY" "$1"; }
+            sign() { codesign --force --options runtime --timestamp --sign "$IDENTITY" "$@"; }
             while IFS= read -r -d '' item; do sign "$item"; done < <(find "$app/Contents/Frameworks" -depth \( -name '*.dylib' -o -name '*.framework' \) -print0)
-            sign "$app"
+            sign --entitlements macos/Runner/Release.entitlements "$app"
             codesign --verify --deep --strict "$app"
             ditto -c -k --keepParent "$app" "$RUNNER_TEMP/submit.zip"
-            xcrun notarytool submit "$RUNNER_TEMP/submit.zip" --apple-id "$APPLE_ID" --team-id "$TEAM" --password "$APP_PASSWORD" --wait
+            printf %s "$API_KEY" > "$p8"
+            xcrun notarytool submit "$RUNNER_TEMP/submit.zip" --key "$p8" --key-id "$API_KEY_ID" --issuer "$API_ISSUER" --wait
             xcrun stapler staple "$app"
             suffix=''
           fi
