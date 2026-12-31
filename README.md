@@ -2,7 +2,7 @@
 
 # Thumb Ctrl
 
-Thumb Ctrl lets you use a CYCPLUS BC2 as a general-purpose Bluetooth remote. The BC2 is a small two-button controller made for virtual shifting. With Thumb Ctrl, its + and − buttons can skip a commercial, pause a show, change the volume or press a keyboard shortcut.
+Thumb Ctrl lets you use a [CYCPLUS BC2](https://www.cycplus.com/products/bc2-shifter) as a general-purpose Bluetooth remote. The BC2 is a small two-button controller made for virtual shifting. With Thumb Ctrl, its + and − buttons can skip a commercial, pause a show, change the volume or press a keyboard shortcut.
 
 It talks to the BC2 directly over Bluetooth. You don't need a particular trainer, an account or a cloud service.
 
@@ -31,9 +31,9 @@ Find what you want to control. You may need more than one version: I use the Chr
 
 ### On a Chromebook, check what kind of app you have
 
-This one caught me out. When I started, I thought all the streaming apps on my Chromebook were Android apps, including YouTube TV, YouTube and YouTube Music. They have launcher icons and open in their own windows, just like Android apps. So I built an Android app first. It worked with Netflix, but it couldn't control YouTube TV.
+When I started, I thought all the streaming apps on my Chromebook were Android apps, including YouTube TV, YouTube and YouTube Music. They have launcher icons and open in their own windows, just like Android apps. So I built an Android app first. It worked with Netflix, but it couldn't control YouTube TV.
 
-It turned out that those three are **Progressive Web Apps (PWAs)**: websites that Chrome installs and runs in their own windows. Even the Play Store can install a PWA. YouTube Music's package on my Chromebook is actually named `com.google.android.apps.youtube.music.pwa`. An Android app can't send navigation commands to a Chrome window, which is why there's now a Chrome extension too.
+It turned out that YouTube TV, YouTube and YouTube Music are **Progressive Web Apps (PWAs)** on my Chromebook. A PWA is a website that Chrome installs and runs in its own window. Even the Play Store can install one: YouTube Music's package on my Chromebook is named `com.google.android.apps.youtube.music.pwa`. An Android app can't send navigation commands to a Chrome window, which is why there's now a Chrome extension too.
 
 To check an app, open `chrome://web-app-internals` in Chrome and search the page for its name:
 
