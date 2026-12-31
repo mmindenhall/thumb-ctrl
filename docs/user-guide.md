@@ -120,7 +120,7 @@ You can do this without a BC2. Play something, then open **Diagnostics** in Thum
 
 - Keep Thumb Ctrl running while you use it. You can minimize it.
 - Keyboard shortcuts go to the active window. They assume a US keyboard layout.
-- Media controls act like the media keys on your keyboard. The system chooses which player responds.
+- Media controls act like the media keys on your keyboard. The system chooses which player responds, usually the one that played most recently, even if its window isn't active. This includes players in a browser, if the browser and site support media keys. To skip forward or back within a show, use the site's keyboard shortcuts instead, with the browser as the active window.
 - **macOS:** if your Mac blocks a development build the first time you open it, go to **System Settings → Privacy & Security** and choose **Open Anyway**.
 - **macOS:** enable Thumb Ctrl under **Privacy & Security → Accessibility**. Newer versions of macOS may call this **Device Control and Data Access**.
 - **Windows:** shortcuts can't be sent to an app running as administrator unless Thumb Ctrl is too.

@@ -23,11 +23,10 @@ Find what you want to control. You may need more than one version: I use the Chr
 | --- | --- |
 | YouTube TV, YouTube or YouTube Music on a **Chromebook** | [Chrome extension](#chrome-extension) |
 | Netflix or another **Android** streaming app on a Chromebook | [Android app](#android-app) |
-| YouTube TV, YouTube or YouTube Music in Chrome on a **Mac or PC** | [Chrome extension](#chrome-extension) (should work, not tested) |
+| Any streaming site in a browser on a **Mac or PC**, if it supports keyboard shortcuts or media keys | [macOS or Windows app](#macos-and-windows-apps). For YouTube TV, YouTube and YouTube Music in Chrome, the [extension](#chrome-extension) should work too. (Neither has been tested this way.) |
 | A streaming app on an **Android phone or tablet**, including the YouTube apps | [Android app](#android-app) (should work, not tested) |
 | MyWhoosh, or any other **Mac** app with keyboard shortcuts | [macOS app](#macos-and-windows-apps) |
 | Any **Windows** app with keyboard shortcuts | [Windows app](#macos-and-windows-apps) (builds, but has never been run) |
-| Netflix or another streaming site in a **browser** | The extension doesn't support other sites. On a Mac or PC, the desktop app can send the site's keyboard shortcuts. |
 | Anything on an **iPhone or iPad** | Not supported |
 
 ### On a Chromebook, check what kind of app you have
@@ -59,15 +58,16 @@ If you try one of the untested combinations, please [open an issue](https://gith
 
 ## Getting started
 
-There's no published release yet. For now, you can [build it yourself](docs/development.md#build-and-test), or sign in to GitHub and download a package from the **Artifacts** section of a successful [build](https://github.com/mmindenhall/thumb-ctrl/actions/workflows/release.yml). Artifacts expire after a while.
+Download the version you need from the [latest release](https://github.com/mmindenhall/thumb-ctrl/releases):
 
-| Artifact | Contains |
+| Version | File |
 | --- | --- |
-| `package-Linux` | Chrome extension and Android app |
-| `package-macOS` | macOS app |
-| `package-Windows` | Windows app |
+| Chrome extension | `ThumbCtrl-<version>-chrome.zip` |
+| Android app | `ThumbCtrl-<version>-android.apk` |
+| macOS app | `ThumbCtrl-<version>-macos.zip` |
+| Windows app | `ThumbCtrl-<version>-windows-x64.zip` |
 
-These are development builds, so expect security warnings when you install the desktop apps.
+If a desktop file name ends in `-adhoc` or `-unsigned`, expect a security warning the first time you open the app. You can also [build Thumb Ctrl yourself](docs/development.md#build-and-test).
 
 ### Before you connect
 
