@@ -48,10 +48,10 @@ This is an early project, tested with one BC2 on my own devices.
 
 | Version | Status |
 | --- | --- |
-| Chrome extension on a Chromebook | **Works.** Seeking and play/pause tested in the installed YouTube TV web app. Other sites have only been tested with simulated players. |
+| Chrome extension on a Chromebook | **Works.** Tested with a BC2, including the installed YouTube TV web app and keyboard shortcuts. |
 | Android app on a Chromebook | **Works.** Seeking and play/pause tested in Netflix. Volume buttons have no effect on my Chromebook, because ChromeOS controls the volume itself. |
 | macOS app | **Runs** on my MacBook Pro and connects to the BC2. Shifting in MyWhoosh hasn't been confirmed yet. |
-| Chrome extension on Mac, Windows or Linux | Not tested. I expect it to work in desktop Chrome. |
+| Chrome extension on Mac, Windows or Linux | Not tested with a BC2. Playback and keyboard shortcuts worked on YouTube and Vimeo in an automated test on a Mac, so I expect it to work in desktop Chrome. |
 | Android app on a phone | Not tested. I expect it to work much as it does on the Chromebook. |
 | Windows app | Builds, but has never been run. |
 | Two BC2s at once | Supported in the software, but not tested with two real controllers. |
