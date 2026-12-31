@@ -15,7 +15,7 @@ I wanted to use one BC2 with whatever device I happened to be exercising in fron
 
 Reaching for the tablet in the middle of a rowing stroke doesn't work very well. I wanted to attach the BC2 to the rowing handle so I could pause, resume, rewind and fast-forward without letting go.
 
-Controlling streaming media and virtual shifting on a trainer are the two things I built Thumb Ctrl for, but the apps aren't limited to those. On a Mac or PC, the BC2 can control any app that responds to keyboard shortcuts or media keys. On Android, it can control any app that responds to media controls or to navigation buttons such as left, right and select.
+Controlling streaming media and virtual shifting on a trainer are the two things I built Thumb Ctrl for, but the apps aren't limited to those. In Chrome, the BC2 can control video and audio in any tab or web app. On a Mac or PC, it can control any app that responds to keyboard shortcuts or media keys. On Android, it can control any app that responds to media controls or to navigation buttons such as left, right and select.
 
 ## Which version do I need?
 
@@ -23,9 +23,9 @@ Find what you want to control. You may need more than one version: I use the Chr
 
 | What you want to control | What to install |
 | --- | --- |
-| YouTube TV, YouTube or YouTube Music on a **Chromebook** | [Chrome extension](#chrome-extension) |
-| Netflix or another **Android** streaming app on a Chromebook | [Android app](#android-app) |
-| Any streaming site in a browser on a **Mac or PC**, if it supports keyboard shortcuts or media keys | [macOS or Windows app](#macos-and-windows-apps). For YouTube TV, YouTube and YouTube Music in Chrome, the [extension](#chrome-extension) should work too. (Neither has been tested this way.) |
+| Anything playing in Chrome on a **Chromebook**, in a tab or a web app such as YouTube TV | [Chrome extension](#chrome-extension) |
+| An **Android** streaming app on a Chromebook, such as Netflix | [Android app](#android-app) |
+| Anything playing in a browser on a **Mac or PC** | In Chrome, the [Chrome extension](#chrome-extension). In any browser, the [macOS or Windows app](#macos-and-windows-apps), if the site supports keyboard shortcuts or media keys. (Neither has been tested this way.) |
 | A streaming app on an **Android phone or tablet**, including the YouTube apps | [Android app](#android-app) (should work, not tested) |
 | MyWhoosh, or any other **Mac** app with keyboard shortcuts | [macOS app](#macos-and-windows-apps) |
 | Any **Windows** app with keyboard shortcuts | [Windows app](#macos-and-windows-apps) (builds, but has never been run) |
@@ -48,7 +48,7 @@ This is an early project, tested with one BC2 on my own devices.
 
 | Version | Status |
 | --- | --- |
-| Chrome extension on a Chromebook | **Works.** Seeking and play/pause tested in the installed YouTube TV web app. |
+| Chrome extension on a Chromebook | **Works.** Seeking and play/pause tested in the installed YouTube TV web app. Other sites have only been tested with simulated players. |
 | Android app on a Chromebook | **Works.** Seeking and play/pause tested in Netflix. Volume buttons have no effect on my Chromebook, because ChromeOS controls the volume itself. |
 | macOS app | **Runs** on my MacBook Pro and connects to the BC2. Shifting in MyWhoosh hasn't been confirmed yet. |
 | Chrome extension on Mac, Windows or Linux | Not tested. I expect it to work in desktop Chrome. |
@@ -82,7 +82,9 @@ If a desktop file name ends in `-adhoc` or `-unsigned`, expect a security warnin
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select that folder.
 3. If Thumb Ctrl asks you to enable background Bluetooth, open `chrome://flags/#enable-web-bluetooth-new-permissions-backend`, choose **Enabled** and restart Chrome. This is an experimental setting that affects all of Chrome. You can set it back to **Default** at any time, but the extension needs it to connect.
 4. In Thumb Ctrl's settings, click **Add controller**, tap a BC2 button to wake it, and choose it from the list.
-5. Close the settings and start watching. The player needs to be the active window.
+5. Close the settings and start watching. The extension controls whatever is playing in the active tab or web app.
+
+Chrome will say that the extension can read and change your data on all websites. It needs that permission to control the player on any site. It only looks for a player when you press a button, and it doesn't collect or send any data.
 
 To begin with, the buttons do this:
 

@@ -267,7 +267,7 @@ function controllers() {
   ${current().controllers.map(controllerCard).join("")}
   ${!popup && settings.devices.length < 2 ? `<div class="row">${button("add", "Add controller", "primary", !status.lookup)}${settings.devices.length ? button("test", "Test buttons") : ""}</div>` : ""}
   ${popup && !settings.devices.length ? "<small>Open Settings to add a BC2.</small>" : ""}
-  ${!popup && !profiles ? '<p class="muted">Close this page and focus YouTube TV, YouTube or YouTube Music to control playback. Disconnect here before using the BC2 in another app.</p>' : ""}`,
+  ${!popup && !profiles ? '<p class="muted">Close this page and focus the tab or web app you want to control. Disconnect here before using the BC2 in another app.</p>' : ""}`,
   );
   current().controllers.forEach(controllerActions);
   on(

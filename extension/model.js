@@ -48,7 +48,7 @@ export function initialSettings() {
   const id = crypto.randomUUID();
   return {
     active: id,
-    profiles: [{ id, name: "YouTube TV", controllers: [defaultConfig()] }],
+    profiles: [{ id, name: "Streaming", controllers: [defaultConfig()] }],
     gestures: { ...defaults },
     devices: [],
     theme: "system",

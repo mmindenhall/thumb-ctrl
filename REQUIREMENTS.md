@@ -14,7 +14,7 @@ Flutter is the preferred UI framework, not a final dependency decision. Share ge
 
 | Target | Intended output and distribution |
 | --- | --- |
-| Chrome | Unpacked Manifest V3 extension. Connect directly to the BC2 without an open tab, explain the required Bluetooth flag, and control the focused YouTube TV, YouTube or YouTube Music player. |
+| Chrome | Unpacked Manifest V3 extension. Connect directly to the BC2 without an open tab, explain the required Bluetooth flag, and control video or audio in any focused tab or web app. |
 | Android, including ChromeOS Android runtime | Downloadable APK. A user-enabled accessibility service sends supported system actions to the foreground Android app. Prioritize D-pad left and right; also consider up, down, select, back, home and recents. Media controls are separate. Do not promise arbitrary keyboard injection. |
 | macOS | Downloadable app. Configurable keyboard keys and modifier combinations to the focused app via `CGEvent`, with Accessibility permission. |
 | Windows | Downloadable app. Configurable keyboard keys and modifier combinations via `SendInput`, subject to Windows privilege restrictions. |

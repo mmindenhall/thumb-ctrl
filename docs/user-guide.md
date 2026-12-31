@@ -64,12 +64,14 @@ You'll see the mappings before anything is saved, and an import never replaces a
 
 ## Chrome extension
 
-- The extension controls YouTube TV, YouTube and YouTube Music (`tv.youtube.com`, `www.youtube.com` and `music.youtube.com`), either in a tab or as an installed web app. It doesn't work with other streaming sites yet. The player must be the active window.
+- The extension controls video and audio on any site, either in a tab or as an installed web app. The tab or web app must be the active window.
+- If a page has more than one player, the extension controls the one you can hear, or the one you last controlled if everything is paused.
 - Forward and back always skip 15 seconds.
 - You can close the settings page. The extension keeps its Bluetooth connection in the background.
 - Click the toolbar icon to switch profiles, connect or disconnect. After you disconnect, the extension stays disconnected until you choose **Connect**.
 - Volume actions change the player's volume, not the system volume.
-- Seeking is limited by the player, for example during ads or at the live edge. Next and previous only work when the player shows those buttons.
+- Seeking is limited by the player, for example during ads or at the live edge. Next and previous only work on YouTube, YouTube TV and YouTube Music, and only when the player shows those buttons.
+- Chrome doesn't let extensions control its own pages, such as settings, or the Chrome Web Store.
 - To update, replace the files in the same folder, then click **Reload** on `chrome://extensions`. Your settings are kept.
 
 ### Why does it need an experimental setting?
@@ -158,7 +160,7 @@ For any other app, disconnect it there or turn off Bluetooth on that device.
 
 **It works in Netflix on my Chromebook, but not in YouTube TV.** YouTube TV is a web app there, so you need the [Chrome extension](../README.md#on-a-chromebook-check-what-kind-of-app-you-have).
 
-**The extension does nothing on another streaming site.** It only supports the three YouTube sites for now. On a Mac or PC, you can use the desktop app with the site's keyboard shortcuts instead.
+**The extension does nothing on a particular site.** Click on the page so that it's the active window, then try again. If that doesn't help, open **Diagnostics** in the extension's settings, where **Recent events** shows what happened to each press. Some sites use players that the extension can't find. If you find one, please [open an issue](https://github.com/mmindenhall/thumb-ctrl/issues). On a Mac or PC, you can use the desktop app with the site's keyboard shortcuts instead.
 
 **On a Mac, Accessibility is on but Thumb Ctrl still asks for it.** This can happen after an update to a development build. Remove Thumb Ctrl from the list, add it again and turn it on.
 
