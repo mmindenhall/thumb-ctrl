@@ -15,6 +15,8 @@ I wanted to use one BC2 with whatever device I happened to be exercising in fron
 
 Reaching for the tablet in the middle of a rowing stroke doesn't work very well. I wanted to attach the BC2 to the rowing handle so I could pause, resume, rewind and fast-forward without letting go.
 
+Controlling streaming media and virtual shifting on a trainer are the two things I built Thumb Ctrl for, but the apps aren't limited to those. On a Mac or PC, the BC2 can control any app that responds to keyboard shortcuts or media keys. On Android, it can control any app that responds to media controls or to navigation buttons such as left, right and select.
+
 ## Which version do I need?
 
 Find what you want to control. You may need more than one version: I use the Chrome extension for YouTube TV and the Android app for Netflix, on the same Chromebook.
@@ -121,6 +123,12 @@ Every version lets you:
 - Adjust the timing, and choose a light or dark theme.
 
 The [user guide](docs/user-guide.md) covers all of this, along with troubleshooting.
+
+## Using a different controller
+
+The BC2 is the only controller supported today, but Thumb Ctrl can be extended to support similar Bluetooth devices without much work. The main requirement is that you can capture the device's button presses in an app like [Bluetility](https://github.com/jnross/Bluetility), a free Bluetooth Low Energy browser for the Mac. That's how I worked out what the BC2 sends.
+
+If you have a controller you'd like to use, [open an issue](https://github.com/mmindenhall/thumb-ctrl/issues) and attach your captures. The [BC2 protocol notes](devices/cycplus-bc2/PROTOCOL.md) show what's useful: single presses, holds, double-clicks and quick taps of each button, recorded separately.
 
 ## For developers
 
