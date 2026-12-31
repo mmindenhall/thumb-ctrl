@@ -20,6 +20,8 @@ Choose **Edit mappings** on a controller to assign its buttons. Each button has 
 | Repeat | Sends the action right away, then keeps sending it while you hold the button. |
 | Long press | A short press sends the normal action. Holding sends a different action instead. |
 
+**Repeat** isn't available for media controls such as play/pause and next track, except for volume.
+
 You can also assign an action to a double-click, or to pressing both buttons together. Each of these adds a short delay to single taps, because Thumb Ctrl has to wait to see what you do next. Leave them off if you want fast, repeated taps, such as when skipping commercials.
 
 **Don't hold both buttons for five seconds. That resets the BC2.**
@@ -56,13 +58,14 @@ Profiles can be saved as `.thumbctrl` files. These contain the profile name, con
 - **Chrome, macOS and Windows:** choose **Export profile**.
 - **Android:** choose **Manage → Share profile**, then pick Drive or another destination.
 
-To import a profile, add your controllers first, then choose **Import profile**. On Android, you can also open the file from Files or Drive. If ChromeOS doesn't offer Thumb Ctrl, use **Import profile** and find the file from there.
+To import a profile, choose **Import profile**. In the Android and desktop apps, you need to add your controllers first. On Android, you can also open the file from Files or Drive. If ChromeOS doesn't offer Thumb Ctrl, use **Import profile** and find the file from there.
 
 You'll see the mappings before anything is saved, and an import never replaces an existing profile. A profile can't be imported if it uses actions that aren't available on your device, such as a Mac keyboard shortcut on Android. Only import keyboard shortcuts you trust.
 
 ## Chrome extension
 
-- The extension only controls `tv.youtube.com`, `www.youtube.com` and `music.youtube.com`, either in a tab or as an installed web app. The player must be the active window.
+- The extension controls YouTube TV, YouTube and YouTube Music (`tv.youtube.com`, `www.youtube.com` and `music.youtube.com`), either in a tab or as an installed web app. It doesn't work with other streaming sites yet. The player must be the active window.
+- Forward and back always skip 15 seconds.
 - You can close the settings page. The extension keeps its Bluetooth connection in the background.
 - Click the toolbar icon to switch profiles, connect or disconnect. After you disconnect, the extension stays disconnected until you choose **Connect**.
 - Volume actions change the player's volume, not the system volume.
@@ -99,7 +102,7 @@ A Chromebook managed by a school or employer may not allow any of this.
 
 ### Permissions
 
-- **Bluetooth** is needed to connect to the BC2. Older versions of Android also ask for Location when scanning.
+- **Bluetooth** is needed to connect to the BC2. Android 11 and older also ask for Location, which those versions require for Bluetooth scanning.
 - **Accessibility** is needed for left, right, up, down, select, back, home and recents. The directional actions and select need Android 13 or newer. Thumb Ctrl doesn't ask to read what's on your screen. If Android blocks the setting, open the app's **App info** page and choose **⋮ → Allow restricted settings**.
 
 Media controls work without Accessibility.
@@ -118,7 +121,7 @@ You can do this without a BC2. Play something, then open **Diagnostics** in Thum
 
 ## macOS and Windows apps
 
-- Keep Thumb Ctrl running while you use it. You can minimize it.
+- Keep Thumb Ctrl running while you use it. You can minimize it, but closing its window quits the app and disconnects the BC2.
 - Keyboard shortcuts go to the active window. They assume a US keyboard layout.
 - Media controls act like the media keys on your keyboard. The system chooses which player responds, usually the one that played most recently, even if its window isn't active. This includes players in a browser, if the browser and site support media keys. To skip forward or back within a show, use the site's keyboard shortcuts instead, with the browser as the active window.
 - **macOS:** if your Mac blocks a development build the first time you open it, go to **System Settings → Privacy & Security** and choose **Open Anyway**.
@@ -129,13 +132,13 @@ You can do this without a BC2. Play something, then open **Diagnostics** in Thum
 
 If you use both versions on the same Chromebook, you can copy profiles between them. This is optional, and neither version needs the other to work.
 
-1. In the Android app, open **Settings** and turn on **Chrome profile sync**.
+1. In the Android app, open **Settings** and turn on **Chrome profile sync**. This setting only appears on Chromebooks.
 2. If you want the extension to use the BC2, turn off **Auto-connect controllers**.
 3. Choose **Pair with Chrome** to see an eight-digit code.
 4. In the extension's settings, open **Android sync** and enter the code within two minutes.
 5. Choose a direction for each profile and click **Apply chosen**, or click **Sync all** to copy changes both ways.
 
-You'll be asked what to do if a profile changed in both places, and before anything is deleted. Mappings that the other version doesn't support have to be changed or skipped. If you have two controllers, check that they're in the same order in both places.
+You'll be asked what to do if a profile changed in both places, and before anything is deleted. Mappings that the other version doesn't support have to be changed first, or you can leave that profile unchanged and use **Apply chosen** for the rest. Timing settings are only copied if you select **Also sync timing settings**. If you have two controllers, check that they're in the same order in both places.
 
 Sync uses ChromeOS's internal connection between Chrome and Android. It doesn't use the internet or your Wi-Fi network. Access requires pairing, but the connection isn't encrypted. Turn off **Chrome profile sync** to stop it, or choose **Revoke access** to remove the pairing.
 
@@ -143,11 +146,19 @@ If the extension can't find the Android app, open the app and try again. If it s
 
 ## Troubleshooting
 
-**Thumb Ctrl can't find the BC2.** Tap a button to wake it. If it's awake, something else is probably connected to it. Disconnect it there, or turn off Bluetooth on that device. Closing an app may not be enough, because it can stay connected in the background.
+**Thumb Ctrl can't find the BC2.** Tap a button to wake it. If it's awake, something else is probably connected to it. To free it from Thumb Ctrl on another device:
+
+- **Chrome extension:** click **Disconnect**.
+- **Android app:** turn off **Auto-connect controllers** in Settings. Closing the app isn't enough, because it stays connected in the background.
+- **macOS and Windows apps:** quit Thumb Ctrl.
+
+For any other app, disconnect it there or turn off Bluetooth on that device.
 
 **The BC2 is connected, but nothing happens.** Make sure the app you want to control is the active window. Use test mode to check that button presses are arriving, then check the permissions for your version above.
 
 **It works in Netflix on my Chromebook, but not in YouTube TV.** YouTube TV is a web app there, so you need the [Chrome extension](../README.md#on-a-chromebook-check-what-kind-of-app-you-have).
+
+**The extension does nothing on another streaming site.** It only supports the three YouTube sites for now. On a Mac or PC, you can use the desktop app with the site's keyboard shortcuts instead.
 
 **On a Mac, Accessibility is on but Thumb Ctrl still asks for it.** This can happen after an update to a development build. Remove Thumb Ctrl from the list, add it again and turn it on.
 
