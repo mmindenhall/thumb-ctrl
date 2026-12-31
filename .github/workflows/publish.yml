@@ -1,0 +1,73 @@
+name: Publish release
+run-name: Draft a release from ${{ inputs.run_id && format('build {0}', inputs.run_id) || 'the latest build' }}
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Build run ID, the number at the end of its URL. Blank uses the latest successful build of main.
+        type: string
+        required: false
+      prerelease:
+        description: Mark as a prerelease
+        type: boolean
+        default: false
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      MAIN: ${{ github.event.repository.default_branch }}
+      RUN_ID: ${{ inputs.run_id }}
+      PRERELEASE: ${{ inputs.prerelease }}
+    steps:
+      - name: Create a draft from the tested packages
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          if [[ -z "$RUN_ID" ]]; then
+            RUN_ID=$(gh run list --workflow release.yml --branch "$MAIN" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [[ -n "$RUN_ID" ]] || fail "No successful build of $MAIN found."
+          fi
+          [[ $RUN_ID =~ ^[0-9]+$ ]] || fail 'The run ID must be a number.'
+
+          read -r path conclusion sha < <(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '[.path, .conclusion // "unfinished", .head_sha] | join(" ")')
+          [[ $path == .github/workflows/release.yml ]] || fail "Run $RUN_ID is not a build."
+          [[ $conclusion == success ]] || fail "Build $RUN_ID did not succeed ($conclusion)."
+          relation=$(gh api "repos/$GH_REPO/compare/$MAIN...$sha" --jq .status)
+          [[ $relation == identical || $relation == behind ]] || fail "Build $RUN_ID is from a commit that is not on $MAIN. Merge it first."
+
+          gh run download "$RUN_ID" --dir packages
+          mkdir dist
+          mv packages/*/* dist/
+          cd dist
+          apk=(ThumbCtrl-*-android.apk)
+          version=${apk[0]#ThumbCtrl-}
+          version=${version%-android.apk}
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'The build has no signed Android package.'
+          [[ -f ThumbCtrl-$version-macos.zip ]] || fail 'The build has no signed and notarized Mac package.'
+          [[ -f ThumbCtrl-$version-chrome.zip ]] || fail 'The build has no Chrome extension.'
+          windows=(ThumbCtrl-"$version"-windows-x64*.zip)
+          [[ -f ${windows[0]} ]] || fail 'The build has no Windows package.'
+          existing=$(gh release list --limit 200 --json tagName --jq '.[].tagName')
+          if grep -qxF "v$version" <<< "$existing"; then
+            fail "A release or draft for v$version already exists."
+          fi
+
+          sha256sum ThumbCtrl-* > SHA256SUMS
+          url=$(gh release create "v$version" --draft --prerelease="$PRERELEASE" --target "$sha" \
+            --title "Thumb Ctrl $version" --generate-notes \
+            --notes "Not sure which file you need? See [Which version do I need?](https://github.com/$GH_REPO#which-version-do-i-need)" \
+            ThumbCtrl-* SHA256SUMS)
+          {
+            echo "### Draft ready: Thumb Ctrl $version"
+            echo "Built from \`${sha:0:7}\` by [run $RUN_ID](https://github.com/$GH_REPO/actions/runs/$RUN_ID)."
+            echo
+            echo "[Review the draft]($url), then choose **Publish release**."
+          } >> "$GITHUB_STEP_SUMMARY"

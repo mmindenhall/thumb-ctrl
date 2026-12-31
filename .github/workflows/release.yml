@@ -1,4 +1,5 @@
-name: Build or draft release
+name: Build
+run-name: Build ${{ inputs.version }} (${{ inputs.build_number }})
 on:
   workflow_dispatch:
     inputs:
@@ -10,18 +11,10 @@ on:
         description: Increasing Android version code
         type: string
         required: true
-      draft:
-        description: Create a draft GitHub Release (requires Android signing)
-        type: boolean
-        default: false
-      prerelease:
-        description: Mark draft as a prerelease
-        type: boolean
-        default: true
 permissions:
   contents: read
 concurrency:
-  group: release-${{ inputs.version }}
+  group: build-${{ inputs.version }}
   cancel-in-progress: false
 env:
   VERSION: ${{ inputs.version }}
@@ -81,7 +74,6 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          DRAFT: ${{ inputs.draft }}
         run: |
           set -euo pipefail
           args=(--build-name="$VERSION" --build-number="$BUILD_NUMBER" --no-pub)
@@ -91,9 +83,6 @@ jobs:
             printf %s "$KEYSTORE" | base64 -d > "$ANDROID_KEYSTORE_PATH"
             flutter build apk --release "${args[@]}"
             cp build/app/outputs/flutter-apk/app-release.apk "dist/ThumbCtrl-$VERSION-android.apk"
-          elif [[ "$DRAFT" == true ]]; then
-            echo '::error::Configure the Android release keystore before drafting a release.'
-            exit 1
           else
             flutter build apk --debug "${args[@]}"
             cp build/app/outputs/flutter-apk/app-debug.apk "dist/ThumbCtrl-$VERSION-android-debug.apk"
@@ -177,25 +166,3 @@ jobs:
           name: package-${{ runner.os }}
           path: dist/*
           if-no-files-found: error
-  draft:
-    needs: package
-    if: inputs.draft
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v5
-        with:
-          pattern: package-*
-          merge-multiple: true
-          path: dist
-      - name: Create draft only
-        working-directory: dist
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PRERELEASE: ${{ inputs.prerelease }}
-        run: |
-          set -euo pipefail
-          sha256sum ThumbCtrl-* > SHA256SUMS
-          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Thumb Ctrl $VERSION" --draft --prerelease="$PRERELEASE" --generate-notes ThumbCtrl-* SHA256SUMS

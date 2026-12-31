@@ -67,9 +67,9 @@ Download the version you need from the [latest release](https://github.com/mmind
 | Chrome extension | `ThumbCtrl-<version>-chrome.zip` |
 | Android app | `ThumbCtrl-<version>-android.apk` |
 | macOS app | `ThumbCtrl-<version>-macos.zip` |
-| Windows app | `ThumbCtrl-<version>-windows-x64.zip` |
+| Windows app | `ThumbCtrl-<version>-windows-x64-unsigned.zip` |
 
-If a desktop file name ends in `-adhoc` or `-unsigned`, expect a security warning the first time you open the app. You can also [build Thumb Ctrl yourself](docs/development.md#build-and-test).
+The Windows app isn't signed yet, so Windows will probably show a SmartScreen warning the first time you open it. Choose **More info**, then **Run anyway**. You can also [build Thumb Ctrl yourself](docs/development.md#build-and-test).
 
 ### Before you connect
 

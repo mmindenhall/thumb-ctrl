@@ -26,12 +26,18 @@ The [requirements and ten acceptance checks](../REQUIREMENTS.md) include timing,
 
 ## Releases
 
-[Build or draft release](../.github/workflows/release.yml) has only `workflow_dispatch`. GitHub requires the workflow to exist on the default branch before it can be dispatched. Once available, choose the reviewed ref in Actions, enter `major.minor.patch` and a monotonically increasing build number, and leave **Create a draft** off for build artifacts only. No pushes or tags trigger releases.
+Releases take two manual steps in the **Actions** tab. Pushes and tags never start either one.
 
-- With no credentials, build-only runs produce an unpacked Chrome extension ZIP, a debug APK, an ad-hoc Mac ZIP and an unsigned Windows x64 ZIP. Keep the whole extracted Windows folder together. Security warnings are expected for untrusted builds.
-- Before drafting, create and back up a permanent Android keystore. Configure Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Local release builds use `ANDROID_KEYSTORE_PATH` instead of the base64 secret. Do not distribute unsigned APKs.
+1. **[Build](../.github/workflows/release.yml)** tests the code and packages all four versions. Enter a version (`major.minor.patch`) and a build number higher than any you've released, because Android refuses to install a lower one. The packages are attached to the run for testing.
+2. **[Publish release](../.github/workflows/publish.yml)** turns a successful build into a draft release without rebuilding it. Leave the run ID blank to use the latest successful build of `main`, or enter the number at the end of a build's URL. Then open the draft in GitHub Releases, edit the notes and choose **Publish release**. GitHub creates the `v<version>` tag at that point.
+
+Publish release refuses a build that failed, that comes from a commit not on `main`, that lacks a signed Android or notarized Mac package, or whose version already has a release or draft. Delete the old draft to replace it. GitHub deletes build packages after 90 days by default, so publish before then.
+
+### Signing
+
+- Without credentials, a build produces the Chrome extension, a debug APK, an ad-hoc Mac ZIP and an unsigned Windows ZIP.
+- Android uses the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Local release builds use `ANDROID_KEYSTORE_PATH` instead of the base64 secret. Keep the keystore backed up: without it, installed copies can't be updated.
 - For Developer ID signing and notarization configure `MACOS_P12_BASE64`, `MACOS_P12_PASSWORD`, `MACOS_SIGNING_IDENTITY`, `APPLE_API_KEY_P8`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID`. Use a Developer ID Application identity including its private key, and an App Store Connect team API key for notarization. For an exportable Windows signing identity use `WINDOWS_PFX_BASE64`, `WINDOWS_PFX_PASSWORD`. Hardware-backed or cloud certificates require the issuer's signing integration instead. Never commit keys. Configure secrets only for trusted workflow code.
-- Enable **Create a draft** and choose prerelease status. The workflow tests, builds, attaches the four packages and `SHA256SUMS`, and generates notes against the selected commit. Check signatures, downloads and hardware results, edit notes, then publish manually in GitHub Releases.
 
 Platform references: [Android accessibility actions](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService), [background BLE](https://developer.android.com/develop/connectivity/bluetooth/ble/background), [AudioManager](https://developer.android.com/reference/android/media/AudioManager), [Core Bluetooth](https://developer.apple.com/documentation/corebluetooth), [CGEvent](https://developer.apple.com/documentation/coregraphics/cgevent), [Windows GATT](https://learn.microsoft.com/en-us/windows/apps/develop/devices-sensors/gatt-client), [SendInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput), [manual workflows](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 
