@@ -37,7 +37,7 @@ It turned out that YouTube TV, YouTube and YouTube Music are **Progressive Web A
 
 To check an app, open `chrome://web-app-internals` in Chrome and search the page for its name:
 
-- **It's listed:** it's a web app. Use the extension if it's YouTube TV, YouTube or YouTube Music.
+- **It's listed:** it's a web app. Use the extension.
 - **It isn't listed:** it's probably an Android app. Use the Android app.
 
 ## What has been tested
