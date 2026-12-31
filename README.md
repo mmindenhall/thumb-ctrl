@@ -1,89 +1,137 @@
+<img src="assets/mark.png" alt="Thumb Ctrl logo: a thumbs-up with a plus sign" width="120">
+
 # Thumb Ctrl
 
-Map one or two CYCPLUS BC2 Bluetooth controllers to Chrome playback, desktop shortcuts on macOS and Windows, or Android navigation and media controls. No account, cloud service or trainer required.
+Thumb Ctrl lets you use a CYCPLUS BC2 as a general-purpose Bluetooth remote. The BC2 is a small two-button controller made for virtual shifting. With Thumb Ctrl, its + and − buttons can skip a commercial, pause a show, change the volume or press a keyboard shortcut.
 
-## Chrome extension
+It talks to the BC2 directly over Bluetooth. You don't need a particular trainer, an account or a cloud service.
 
-Use the extension for **YouTube TV on a Chromebook**, including the installed web app. Use the Android app for Play Store players such as Netflix. Playback in Chrome works without the Android app running.
+## Why I built this
 
-1. Unzip the Chrome release archive to a permanent folder. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. When upgrading, replace the contents in that same folder and click **Reload** to retain settings.
-2. If prompted, open `chrome://flags/#enable-web-bluetooth-new-permissions-backend`. Set **Use the new permissions backend for Web Bluetooth** to **Enabled**. Save your work and restart when prompted. This experimental setting affects the entire browser; restore **Default** and restart to undo it. Background Bluetooth requires Chrome to expose `getDevices()`. If the setting is unavailable and Chrome does not expose it, this extension cannot connect.
-3. Disconnect other BC2 clients. Open Thumb Ctrl → **Settings → Controllers → Add controller**, wake the BC2 and choose it. Close settings and focus YouTube TV, YouTube or YouTube Music. No pinned tab is needed. The toolbar popup switches profiles and connects or disconnects remembered controllers. Disconnect persists until you choose Connect.
-4. The YouTube TV profile seeks 15 seconds per tap and toggles playback when either button is held for 250 ms. Volume changes affect the player, not system volume. Seek limits depend on recordings, ads and the live edge. Track changes need player controls. Playback commands are restricted to the focused player on `tv.youtube.com`, `www.youtube.com` and `music.youtube.com`.
-5. Use **Profiles** for named mappings, `.thumbctrl` files and manual switching. **Test buttons** suspends playback until you leave the section or close settings. **Gestures** previews timing changes without saving. **Diagnostics** reports packet gaps, actions and player responses.
+I wanted to use one BC2 with whatever device I happened to be exercising in front of:
 
-### Optional Android sync on the same Chromebook
+- **Cycling:** I ride a Wahoo KICKR CORE 2 with MyWhoosh on my MacBook Pro.
+- **Rowing:** I have a Concept2 rower with a Chromebook tablet attached to it. While I row, I watch a recording on YouTube TV or something on a streaming service.
 
-In Thumb Ctrl for Android → **Settings**, turn off **Auto-connect controllers** before using the extension with the same BC2. Turn on **Chrome profile sync**, then **Pair with Chrome**. In extension settings → **Android sync**, enter the eight-digit code within two minutes. Open Android again if discovery fails. Pairing is not needed for playback.
+Reaching for the tablet in the middle of a rowing stroke doesn't work very well. I wanted to attach the BC2 to the rowing handle so I could pause, resume, rewind and fast-forward without letting go.
 
-Choose a direction per profile and **Apply chosen**, or use **Sync all** to copy new and changed profiles in both directions. Resolve conflicting versions or keep both. Deletions require confirmation. Match controllers by order; check the assignments if you paired them in a different order. Active selection, Bluetooth IDs, labels, feedback and appearance stay local. Timing sync is optional. Unsupported mappings must be changed or skipped.
+## Which version do I need?
 
-The Android service uses authenticated HTTP over the internal ChromeOS link at `100.115.92.2:38471`, accepting only `100.115.92.1`. It does not use a cloud relay or listen on the Wi-Fi address. The connection is not encrypted. The service can keep running in the background; turn off **Chrome profile sync** to stop it, or **Revoke access** to invalidate the pairing. Use `.thumbctrl` files if your Chromebook has a different network layout.
+Find what you want to control. You may need more than one version: I use the Chrome extension for YouTube TV and the Android app for Netflix, on the same Chromebook.
 
-## Start here
+| What you want to control | What to install |
+| --- | --- |
+| YouTube TV, YouTube or YouTube Music on a **Chromebook** | [Chrome extension](#chrome-extension) |
+| Netflix or another **Android** streaming app on a Chromebook | [Android app](#android-app) |
+| YouTube TV, YouTube or YouTube Music in Chrome on a **Mac or PC** | [Chrome extension](#chrome-extension) (should work, not tested) |
+| A streaming app on an **Android phone or tablet**, including the YouTube apps | [Android app](#android-app) (should work, not tested) |
+| MyWhoosh, or any other **Mac** app with keyboard shortcuts | [macOS app](#macos-and-windows-apps) |
+| Any **Windows** app with keyboard shortcuts | [Windows app](#macos-and-windows-apps) (builds, but has never been run) |
+| Netflix or another streaming site in a **browser** | The extension doesn't support other sites. On a Mac or PC, the desktop app can send the site's keyboard shortcuts. |
+| Anything on an **iPhone or iPad** | Not supported |
 
-1. **On a Chromebook, check output before pairing.** In Diagnostics, check for Android API 33 or newer. Open Accessibility settings and enable Thumb Ctrl for navigation. Sideloaded apps may require *App info → More → Allow restricted settings*; managed devices can prohibit this. The service does not request window contents. Media controls work without it.
-2. In an Android streaming app, play a recording away from the ends. Choose **Send Right** in Diagnostics, then return to the player within five seconds. Check the seek distance. Repeat for Left. Android navigation cannot control a Chrome window.
-3. Wake the BC2, disconnect other Bluetooth clients, and choose **Add controller**. Allow Bluetooth access. On older Android versions scanning also needs Location. **Identify** temporarily suppresses commands while you press a button. Assign a distinct name in **Edit mappings**.
-4. The defaults are + → Right and − → Left, repeating after 250 ms and every 50 ms thereafter. On Android without D-pad support choose a media action instead. Media transport follows the active media session, which may differ from the focused app. Volume affects media only.
-5. Use **Test** to inspect unsaved mappings without typing or changing playback. Feedback still plays. Clear, try again, adjust and save or discard. Editing and testing pause output for both controllers. Release held buttons before resuming.
-6. Keep the desktop app running, minimized if desired. On macOS grant Accessibility in Privacy & Security; ad-hoc rebuilds may require granting it again. Windows blocks shortcuts to higher-privilege apps. Shortcuts are discrete presses and releases, not sustained OS key holds. Repeats send additional taps. Key positions assume a US keyboard. Android uses a connected-device foreground service; open the app after reboot.
+### On a Chromebook, check what kind of app you have
 
-### Manual profiles
+This one caught me out. When I started, I thought all the streaming apps on my Chromebook were Android apps, including YouTube TV, YouTube and YouTube Music. They have launcher icons and open in their own windows, just like Android apps. So I built an Android app first. It worked with Netflix, but it couldn't control YouTube TV.
 
-Use **Active profile** on Controllers to switch mappings for both controllers without reconnecting. Your existing mappings start in **Default**. **Manage** lets you create a profile with default arrow mappings, duplicate the active profile, rename it or delete it with confirmation. Creating or duplicating switches to the new profile. The last remaining profile cannot be deleted.
+It turned out that those three are **Progressive Web Apps (PWAs)**: websites that Chrome installs and runs in their own windows. Even the Play Store can install a PWA. YouTube Music's package on my Chromebook is actually named `com.google.android.apps.youtube.music.pwa`. An Android app can't send navigation commands to a Chrome window, which is why there's now a Chrome extension too.
 
-**Edit mappings** changes actions only in the selected profile. Controller names, connections, gesture settings and appearance are shared. Forgetting a controller removes its mappings from every profile. Switching cancels pending gestures and repeats; release any held buttons and press again. Thumb Ctrl remembers your selection on restart.
+To check an app, open `chrome://web-app-internals` in Chrome and search the page for its name:
 
-**Transfer a profile** — On macOS or Windows, choose **Manage → Export profile** to save a `.thumbctrl` file. On Android, choose **Manage → Share profile** and select Drive or another destination. Files include the profile name, controller labels and mappings, not Bluetooth IDs or global settings.
+- **It's listed:** it's a web app. Use the extension if it's YouTube TV, YouTube or YouTube Music.
+- **It isn't listed:** it's probably an Android app. Use the Android app.
 
-To import, add the target controllers first. Choose **Manage → Import profile** and select the file. On Android you can also open the file with Thumb Ctrl from Files or Drive. If ChromeOS doesn't offer Thumb Ctrl, use the in-app picker and choose Drive, or download the file and select it from Downloads. Review the actions and controller assignments, choose an unused name and select **Import**. Unsupported actions (for example a desktop keyboard shortcut on Android) prevent import. Only import shortcuts you trust.
+## What has been tested
 
-### Gestures
+This is an early project, tested with one BC2 on my own devices.
 
-Choose one hold behavior per button: **Single only** sends once, **Repeat** sends additional taps while held, and **Long press** sends either the single action on short release or an alternate action at the hold threshold. In **Settings → Gestures**, adjust timing and feedback for all controllers together. The hold threshold and double-click window both start at 250 ms and can be adjusted separately. Existing mappings retain their actions and use the shared timings instead of old per-button delays.
+| Version | Status |
+| --- | --- |
+| Chrome extension on a Chromebook | **Works.** Seeking and play/pause tested in the installed YouTube TV web app. |
+| Android app on a Chromebook | **Works.** Seeking and play/pause tested in Netflix. Volume buttons have no effect on my Chromebook, because ChromeOS controls the volume itself. |
+| macOS app | **Runs** on my MacBook Pro and connects to the BC2. Shifting in MyWhoosh hasn't been confirmed yet. |
+| Chrome extension on Mac, Windows or Linux | Not tested. I expect it to work in desktop Chrome. |
+| Android app on a phone | Not tested. I expect it to work much as it does on the Chromebook. |
+| Windows app | Builds, but has never been run. |
+| Two BC2s at once | Supported in the software, but not tested with two real controllers. |
 
-**Never hold both buttons for five seconds. That resets the BC2.** A brief overlap within 150 ms takes priority over double-click, then the selected hold behavior. Enabling a combination delays individual actions until release or the overlap deadline. Double-click waits after the first tap's release. Leave both off for immediate presses in Single only and Repeat modes.
+If you try one of the untested combinations, please [open an issue](https://github.com/mmindenhall/thumb-ctrl/issues) and say how it went.
 
-### Desktop media controls
+## Getting started
 
-In **Edit mappings**, choose a gesture, then select Previous track, Play / pause, Next track, Mute, Volume down or Volume up. These send system media keys, not ordinary F7–F12 shortcuts. The system chooses the player; track changes are not timed seeks. Mute and volume affect system output. Repeat starts off and can be enabled for volume. Choose **Keyboard shortcut** for a regular function key or modifier combination.
+There's no published release yet. For now, you can [build it yourself](docs/development.md#build-and-test), or sign in to GitHub and download a package from the **Artifacts** section of a successful [build](https://github.com/mmindenhall/thumb-ctrl/actions/workflows/release.yml). Artifacts expire after a while.
 
-## Build and verify
+| Artifact | Contains |
+| --- | --- |
+| `package-Linux` | Chrome extension and Android app |
+| `package-macOS` | macOS app |
+| `package-Windows` | Windows app |
 
-Use Flutter 3.50.4 stable and the native SDKs for the target. Windows needs Visual Studio's Desktop development with C++ workload and Windows SDK 19041 or later. Build macOS on a Mac and Windows on Windows.
+These are development builds, so expect security warnings when you install the desktop apps.
 
-```sh
-flutter pub get --enforce-lockfile
-flutter analyze
-flutter test
-flutter run -d macos
-flutter build apk --debug
-flutter build windows --release
-# Chrome: Bash, Node 22.12+, jq, zip and rsync. Load build/extension, not extension/.
-node --test test/*.test.mjs
-bash tool/build_extension.sh
-```
+### Before you connect
 
-Install `build/app/outputs/flutter-apk/app-debug.apk` on a development device configured for Android debugging, e.g. `adb install -r build/app/outputs/flutter-apk/app-debug.apk`. Debug builds from different signing keys cannot upgrade each other. Back up settings before uninstalling. Use a release build for background and latency validation.
+- **Connect the BC2 to one thing at a time.** While one app or device is connected to it, others can't find it. If it's missing, disconnect it elsewhere or turn off Bluetooth on the other device.
+- **Don't hold both buttons for five seconds.** That resets the BC2.
 
-The [requirements and ten acceptance checks](REQUIREMENTS.md) include timing, disconnects, streaming, volume, sleep and multi-device tests. [BC2 protocol observations](devices/cycplus-bc2/PROTOCOL.md) link to the raw replay fixtures. Replay uses synthetic timing; the captures have no timestamps. Validate with hardware as well:
+### Chrome extension
 
-- Reset dispatch counts, focus the player, tap + nine times rapidly. Record the count (expected nine), seek distance (135 seconds if all are honored) and any focus or audio changes. Check all six media commands with Accessibility off, first in Test and then live. Record which the player honors.
-- Disconnect during repeat and verify it stops. Leave the remote idle for 30 minutes, then check reconnection time, whether the wake press arrives and whether the next tap works once. Repeat with another physical BC2, reversed connection order and overlapping input. One-device tests cannot establish simultaneous BLE operation.
-- On each desktop, record a shortcut, then use a text editor to verify single taps, modifiers, timed repeats and foreground focus. Verify denied permissions and reconnect behavior. Check System, Light and Dark in Settings.
+1. Unzip `ThumbCtrl-<version>-chrome.zip` into a folder you'll keep.
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select that folder.
+3. If Thumb Ctrl asks you to enable background Bluetooth, open `chrome://flags/#enable-web-bluetooth-new-permissions-backend`, choose **Enabled** and restart Chrome. This is an experimental setting that affects all of Chrome. You can set it back to **Default** at any time, but the extension needs it to connect.
+4. In Thumb Ctrl's settings, click **Add controller**, tap a BC2 button to wake it, and choose it from the list.
+5. Close the settings and start watching. The player needs to be the active window.
 
-## Manual releases
+To begin with, the buttons do this:
 
-[Build or draft release](.github/workflows/release.yml) has only `workflow_dispatch`. GitHub requires the workflow to exist on the default branch before it can be dispatched. Once available, choose the reviewed ref in Actions, enter `major.minor.patch` and a monotonically increasing build number, and leave **Create a draft** off for build artifacts only. No pushes or tags trigger releases.
+| Button | Action |
+| --- | --- |
+| Tap + | Forward 15 seconds |
+| Tap − | Back 15 seconds |
+| Hold either one | Play or pause |
 
-- With no credentials, build-only runs produce an unpacked Chrome extension ZIP, a debug APK, an ad-hoc Mac ZIP and an unsigned Windows x64 ZIP. Keep the whole extracted Windows folder together. Security warnings are expected for untrusted builds.
-- Before drafting, create and back up a permanent Android keystore. Configure Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Local release builds use `ANDROID_KEYSTORE_PATH` instead of the base64 secret. Do not distribute unsigned APKs.
-- For Developer ID signing and notarization configure `MACOS_P12_BASE64`, `MACOS_P12_PASSWORD`, `MACOS_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD`. Use a Developer ID Application identity including its private key and an app-specific password. For an exportable Windows signing identity use `WINDOWS_PFX_BASE64`, `WINDOWS_PFX_PASSWORD`. Hardware-backed or cloud certificates require the issuer's signing integration instead. Never commit keys. Configure secrets only for trusted workflow code.
-- Enable **Create a draft** and choose prerelease status. The workflow tests, builds, attaches the four packages and `SHA256SUMS`, and generates notes against the selected commit. Check signatures, downloads and hardware results, edit notes, then publish manually in GitHub Releases.
+### Android app
 
-Platform references: [Android accessibility actions](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService), [background BLE](https://developer.android.com/develop/connectivity/bluetooth/ble/background), [AudioManager](https://developer.android.com/reference/android/media/AudioManager), [Core Bluetooth](https://developer.apple.com/documentation/corebluetooth), [CGEvent](https://developer.apple.com/documentation/coregraphics/cgevent), [Windows GATT](https://learn.microsoft.com/en-us/windows/apps/develop/devices-sensors/gatt-client), [SendInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput), [manual workflows](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+1. Install the APK. On a phone, open the file and allow the installation. On a Chromebook, you'll need to [install it with ADB](docs/user-guide.md#install-on-a-chromebook).
+2. Open Thumb Ctrl and choose **Open Accessibility settings**, then enable Thumb Ctrl. Android requires this for the left and right buttons, which also need Android 13 or newer. Play/pause works without it.
+3. Tap **Add controller**, allow Bluetooth access, wake the BC2 and choose it.
+4. Open your streaming app and try it.
+
+To begin with, + sends Right and − sends Left, and holding a button repeats. In Netflix, that skips 10 seconds each time. To pause from the BC2, choose **Edit mappings**, set a button's hold behavior to **Long press** and pick **Play / pause**.
+
+If you use the extension on the same Chromebook, turn off **Auto-connect controllers** in the Android app's settings when you want the extension to have the BC2. You can also [sync your profiles](docs/user-guide.md#sync-profiles-between-chrome-and-android) between the two.
+
+### macOS and Windows apps
+
+1. Unzip the package and open Thumb Ctrl. On Windows, keep all the unzipped files together.
+2. On a Mac, allow Bluetooth access. Then choose **Open Accessibility settings** and enable Thumb Ctrl, so that it can press keys for you.
+3. Click **Add controller**, wake the BC2 and choose it.
+4. Click **Edit mappings** and record a keyboard shortcut or choose a media control for each button.
+5. Leave Thumb Ctrl running and switch to the app you want to control.
+
+For virtual shifting in MyWhoosh, assign its [keyboard shortcuts](https://mywhoosh.com/myshift-mywhooshs-virtual-shifting-explained), **I** and **K**, to the two buttons.
+
+## Making it your own
+
+Every version lets you:
+
+- Assign different actions to a tap, a double-click, a long press and both buttons together.
+- Save sets of mappings as named profiles, such as one for Netflix and another for Disney+, and switch between them.
+- Try out your mappings in a test mode that doesn't affect what's playing.
+- Adjust the timing, and choose a light or dark theme.
+
+The [user guide](docs/user-guide.md) covers all of this, along with troubleshooting.
+
+## For developers
+
+The native apps are written in Flutter, and the extension reuses the same gesture code.
+
+- [Building, testing and releasing](docs/development.md)
+- [Requirements and acceptance checks](REQUIREMENTS.md)
+- [BC2 Bluetooth protocol notes](devices/cycplus-bc2/PROTOCOL.md), including recorded button presses
 
 ## License
 
-[MIT](LICENSE). Flutter and the Flutter-maintained UI and preferences packages retain their own licenses, available in Settings. Bluetooth and output use platform APIs directly.
+[MIT](LICENSE). Flutter and the other packages used by the apps have their own licenses, which you can view in the app's settings.
+
+Thumb Ctrl is an independent project. It isn't affiliated with CYCPLUS or any of the other companies mentioned here.

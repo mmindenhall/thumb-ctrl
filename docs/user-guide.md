@@ -1,0 +1,154 @@
+# Thumb Ctrl user guide
+
+Not sure which version to install? Start with the [README](../README.md#which-version-do-i-need).
+
+- [Mappings and gestures](#mappings-and-gestures)
+- [Profiles](#profiles)
+- [Chrome extension](#chrome-extension)
+- [Android app](#android-app)
+- [macOS and Windows apps](#macos-and-windows-apps)
+- [Sync profiles between Chrome and Android](#sync-profiles-between-chrome-and-android)
+- [Troubleshooting](#troubleshooting)
+
+## Mappings and gestures
+
+Choose **Edit mappings** on a controller to assign its buttons. Each button has one hold behavior:
+
+| Hold behavior | What happens |
+| --- | --- |
+| Single only | Sends the action once, however long you hold the button. |
+| Repeat | Sends the action right away, then keeps sending it while you hold the button. |
+| Long press | A short press sends the normal action. Holding sends a different action instead. |
+
+You can also assign an action to a double-click, or to pressing both buttons together. Each of these adds a short delay to single taps, because Thumb Ctrl has to wait to see what you do next. Leave them off if you want fast, repeated taps, such as when skipping commercials.
+
+**Don't hold both buttons for five seconds. That resets the BC2.**
+
+### Timing
+
+Timing settings are under **Gestures** in the extension, or **Settings → Gestures** in the apps. They apply to every button and profile.
+
+| Setting | Default | What it does |
+| --- | ---: | --- |
+| Hold threshold | 250 ms | How long to hold before a repeat or long press starts |
+| Repeat interval | 50 ms | Time between repeats |
+| Double-click window | 250 ms | How soon the second tap must follow the first |
+| Combination window | 150 ms | How soon the second button must follow the first to count as both together |
+
+### Test mode
+
+**Test** in the apps, or **Test buttons** in the extension, shows each press and the action it would send, without affecting what's playing. You can test timing changes before you save them. In the apps, you can also test unsaved mappings. Feedback, such as the long-press beep, still plays.
+
+### Two controllers
+
+You can add up to two BC2s and map their buttons separately. In the apps, **Identify** shows which controller you're pressing without sending its action. Using two controllers at once hasn't been tested on real hardware.
+
+## Profiles
+
+A profile is a named set of mappings, so you can have one for Netflix and another for Disney+. Switch profiles with **Active profile**. You don't need to reconnect, but release any buttons you're holding first. Thumb Ctrl doesn't switch profiles automatically.
+
+In the apps, use **Manage** to create, duplicate, rename or delete a profile. In the extension, use the **Profiles** section. Controller names, timing and appearance are shared by all profiles. Forgetting a controller removes its mappings from every profile.
+
+### Share a profile
+
+Profiles can be saved as `.thumbctrl` files. These contain the profile name, controller names and mappings, but not Bluetooth IDs or timing settings.
+
+- **Chrome, macOS and Windows:** choose **Export profile**.
+- **Android:** choose **Manage → Share profile**, then pick Drive or another destination.
+
+To import a profile, add your controllers first, then choose **Import profile**. On Android, you can also open the file from Files or Drive. If ChromeOS doesn't offer Thumb Ctrl, use **Import profile** and find the file from there.
+
+You'll see the mappings before anything is saved, and an import never replaces an existing profile. A profile can't be imported if it uses actions that aren't available on your device, such as a Mac keyboard shortcut on Android. Only import keyboard shortcuts you trust.
+
+## Chrome extension
+
+- The extension only controls `tv.youtube.com`, `www.youtube.com` and `music.youtube.com`, either in a tab or as an installed web app. The player must be the active window.
+- You can close the settings page. The extension keeps its Bluetooth connection in the background.
+- Click the toolbar icon to switch profiles, connect or disconnect. After you disconnect, the extension stays disconnected until you choose **Connect**.
+- Volume actions change the player's volume, not the system volume.
+- Seeking is limited by the player, for example during ads or at the live edge. Next and previous only work when the player shows those buttons.
+- To update, replace the files in the same folder, then click **Reload** on `chrome://extensions`. Your settings are kept.
+
+### Why does it need an experimental setting?
+
+To work without an open tab, the extension has to find your BC2 again in the background. Chrome doesn't allow that by default. The **Use the new permissions backend for Web Bluetooth** setting turns it on. If your version of Chrome doesn't have the setting and Thumb Ctrl still asks for it, the extension can't connect.
+
+The setting affects Bluetooth permissions in the whole browser. To undo it, set it to **Default** and restart Chrome.
+
+## Android app
+
+### Install on a Chromebook
+
+ChromeOS doesn't let you install an APK by opening it. You can use ADB from the Chromebook's own Linux terminal instead:
+
+1. In ChromeOS Settings, turn on the **Linux development environment**.
+2. Open **Linux development environment → Develop Android apps** and turn on **ADB debugging**. The Chromebook will restart. Turning this off later may require a factory reset.
+3. Copy the APK into **Linux files**.
+4. Open the Linux terminal and run the commands below, using your APK's file name. Accept the debugging prompt when it appears.
+
+```sh
+sudo apt update
+sudo apt install -y adb
+adb connect arc
+adb install -r ThumbCtrl.apk
+```
+
+To update, copy the new APK and run the last command again. Your settings are kept, provided both APKs were signed with the same key.
+
+A Chromebook managed by a school or employer may not allow any of this.
+
+### Permissions
+
+- **Bluetooth** is needed to connect to the BC2. Older versions of Android also ask for Location when scanning.
+- **Accessibility** is needed for left, right, up, down, select, back, home and recents. The directional actions and select need Android 13 or newer. Thumb Ctrl doesn't ask to read what's on your screen. If Android blocks the setting, open the app's **App info** page and choose **⋮ → Allow restricted settings**.
+
+Media controls work without Accessibility.
+
+### Check that it can control your streaming app
+
+You can do this without a BC2. Play something, then open **Diagnostics** in Thumb Ctrl, choose **Send Right** and return to your streaming app within five seconds. It should skip forward.
+
+### Things to know
+
+- Left and right go to the app on screen. How far they skip depends on the app.
+- Play/pause goes to whichever app Android considers the current media player, which may not be the one on screen. On my Chromebook, it once resumed a music app instead of the show I had paused.
+- Previous and next change tracks. They don't skip forward and back within a show.
+- Volume actions change the media volume, but have no effect on Chromebooks where ChromeOS controls the volume.
+- Android shows a notification while Thumb Ctrl runs in the background. Open the app again after restarting your device.
+
+## macOS and Windows apps
+
+- Keep Thumb Ctrl running while you use it. You can minimize it.
+- Keyboard shortcuts go to the active window. They assume a US keyboard layout.
+- Media controls act like the media keys on your keyboard. The system chooses which player responds.
+- **macOS:** if your Mac blocks a development build the first time you open it, go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+- **macOS:** enable Thumb Ctrl under **Privacy & Security → Accessibility**. Newer versions of macOS may call this **Device Control and Data Access**.
+- **Windows:** shortcuts can't be sent to an app running as administrator unless Thumb Ctrl is too.
+
+## Sync profiles between Chrome and Android
+
+If you use both versions on the same Chromebook, you can copy profiles between them. This is optional, and neither version needs the other to work.
+
+1. In the Android app, open **Settings** and turn on **Chrome profile sync**.
+2. If you want the extension to use the BC2, turn off **Auto-connect controllers**.
+3. Choose **Pair with Chrome** to see an eight-digit code.
+4. In the extension's settings, open **Android sync** and enter the code within two minutes.
+5. Choose a direction for each profile and click **Apply chosen**, or click **Sync all** to copy changes both ways.
+
+You'll be asked what to do if a profile changed in both places, and before anything is deleted. Mappings that the other version doesn't support have to be changed or skipped. If you have two controllers, check that they're in the same order in both places.
+
+Sync uses ChromeOS's internal connection between Chrome and Android. It doesn't use the internet or your Wi-Fi network. Access requires pairing, but the connection isn't encrypted. Turn off **Chrome profile sync** to stop it, or choose **Revoke access** to remove the pairing.
+
+If the extension can't find the Android app, open the app and try again. If it still can't, share the profiles as `.thumbctrl` files.
+
+## Troubleshooting
+
+**Thumb Ctrl can't find the BC2.** Tap a button to wake it. If it's awake, something else is probably connected to it. Disconnect it there, or turn off Bluetooth on that device. Closing an app may not be enough, because it can stay connected in the background.
+
+**The BC2 is connected, but nothing happens.** Make sure the app you want to control is the active window. Use test mode to check that button presses are arriving, then check the permissions for your version above.
+
+**It works in Netflix on my Chromebook, but not in YouTube TV.** YouTube TV is a web app there, so you need the [Chrome extension](../README.md#on-a-chromebook-check-what-kind-of-app-you-have).
+
+**On a Mac, Accessibility is on but Thumb Ctrl still asks for it.** This can happen after an update to a development build. Remove Thumb Ctrl from the list, add it again and turn it on.
+
+**Single taps feel slow.** Remove the double-click and both-buttons actions. With **Long press**, a tap is sent when you release the button, not when you press it.
