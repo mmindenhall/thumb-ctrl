@@ -1,4 +1,4 @@
-import { actions, initialSettings, validate } from "./model.js";
+import { initialSettings, isAction, validate } from "./model.js";
 import { dispatch } from "./playback.js";
 
 let creating;
@@ -62,7 +62,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   const fromHost = sender.url === chrome.runtime.getURL("host.html");
   async function handle() {
     if (fromHost) {
-      if (msg.op === "play" && Object.hasOwn(actions, msg.command))
+      if (msg.op === "play" && isAction(msg.command))
         return dispatch(msg.command);
       if (msg.op === "badge")
         return chrome.action.setBadgeText({ text: msg.text });

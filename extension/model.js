@@ -1,3 +1,5 @@
+import { isShortcut, shortcutLabel } from "./keys.js";
+
 export const actions = {
   right: "Forward 15 seconds",
   left: "Back 15 seconds",
@@ -11,7 +13,7 @@ export const actions = {
   up: "Up (volume up)",
   down: "Down (volume down)",
 };
-export const repeatable = new Set([
+const repeatable = new Set([
   "right",
   "left",
   "volumeUp",
@@ -19,6 +21,9 @@ export const repeatable = new Set([
   "up",
   "down",
 ]);
+export const isAction = (a) => Object.hasOwn(actions, a) || isShortcut(a);
+export const actionLabel = (a) => actions[a] ?? shortcutLabel(a);
+export const canRepeat = (a) => repeatable.has(a) || isShortcut(a);
 export const timings = {
   threshold: ["Hold threshold", 100, 2000],
   interval: ["Repeat interval", 20, 1000],
@@ -48,7 +53,7 @@ export function initialSettings() {
   const id = crypto.randomUUID();
   return {
     active: id,
-    profiles: [{ id, name: "Streaming", controllers: [defaultConfig()] }],
+    profiles: [{ id, name: "YouTube TV", controllers: [defaultConfig()] }],
     gestures: { ...defaults },
     devices: [],
     theme: "system",
@@ -73,7 +78,7 @@ function validText(value) {
 }
 function checkAction(a) {
   check(
-    typeof a === "string" && Object.hasOwn(actions, a),
+    typeof a === "string" && isAction(a),
     `Unsupported action: ${String(a).slice(0, 64)}`,
   );
 }
@@ -86,7 +91,7 @@ function checkMapping(m) {
   if (m.hold === "longPress" || m.alternate != null) checkAction(m.alternate);
   if (m.doubleAction != null) checkAction(m.doubleAction);
   if (m.hold === "repeat")
-    check(repeatable.has(m.action), "Repeat requires a seek or volume action");
+    check(canRepeat(m.action), "Only seek, volume and keys can repeat");
 }
 export function checkProfile(p) {
   check(validText(p?.name), "Choose a profile name");

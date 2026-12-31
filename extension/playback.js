@@ -1,3 +1,5 @@
+import { isShortcut, keyEvent } from "./keys.js";
+
 const SEEK_SECONDS = 15;
 
 // The functions below are injected into the page, so each must be self-contained.
@@ -57,12 +59,19 @@ async function controlMedia(command, seconds, canSetTime) {
         media.pause();
         return "Paused";
       }
-      try {
-        await media.play();
-        return "Playing";
-      } catch (e) {
-        return `Play failed: ${e.message}`;
-      }
+      // play() stays pending while a slow player loads.
+      return Promise.race([
+        media.play().then(
+          () => "Playing",
+          (e) =>
+            e.name === "NotAllowedError"
+              ? "Chrome blocked playback. Click the page once, then try again"
+              : `Play failed: ${e.message}`,
+        ),
+        new Promise((done) =>
+          setTimeout(() => done("Play requested, still loading"), 1000),
+        ),
+      ]);
     case "stop":
       media.pause();
       if (canSetTime && media.seekable.length)
@@ -143,6 +152,56 @@ function seekNetflix(seconds) {
   return `Seek requested: ${Math.round((target - now) / 1000)} s`;
 }
 
+function findFocus() {
+  const active = document.activeElement;
+  return {
+    focused: !document.hidden && document.hasFocus(),
+    // The focus is in a nested frame, which reports itself.
+    nested:
+      active instanceof HTMLIFrameElement || active instanceof HTMLFrameElement,
+  };
+}
+
+// Dispatches where a real key press would go. Pages can tell it's simulated.
+function pressKey(init) {
+  let target = document.activeElement ?? document.body ?? document;
+  for (;;) {
+    const root =
+      target.shadowRoot ??
+      (target instanceof HTMLElement
+        ? chrome.dom.openOrClosedShadowRoot(target)
+        : null);
+    if (!root?.activeElement) break;
+    target = root.activeElement;
+  }
+  const fire = (type, extra) =>
+    target.dispatchEvent(
+      new KeyboardEvent(type, {
+        ...init,
+        which: init.keyCode,
+        ...extra,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        view: window,
+      }),
+    );
+  let handled = !fire("keydown");
+  const types = init.key.length === 1 || init.key === "Enter";
+  if (!handled && types && !init.ctrlKey && !init.altKey && !init.metaKey) {
+    const charCode = init.key === "Enter" ? 13 : init.key.charCodeAt(0);
+    handled = !fire("keypress", {
+      charCode,
+      keyCode: charCode,
+      which: charCode,
+    });
+  }
+  handled = !fire("keyup") || handled;
+  return handled
+    ? "Key handled by the page"
+    : "Key sent, but the page may have ignored it";
+}
+
 export async function dispatch(command) {
   const [tab] = await chrome.tabs.query({
     active: true,
@@ -156,7 +215,18 @@ export async function dispatch(command) {
       func,
       args,
       world,
+      // Don't wait for slow embedded frames to finish loading.
+      injectImmediately: true,
     });
+  if (isShortcut(command)) {
+    const frames = await run({ allFrames: true }, findFocus);
+    const frame = frames.find((f) => f.result?.focused && !f.result.nested);
+    if (!frame) return "Page is not focused";
+    const [reply] = await run({ frameIds: [frame.frameId] }, pressKey, [
+      keyEvent(command),
+    ]);
+    return reply?.result ?? "No response from the page";
+  }
   const frames = await run({ allFrames: true }, findMedia);
   if (!frames.find((f) => f.frameId === 0)?.result?.focused)
     return "Player window is not focused";

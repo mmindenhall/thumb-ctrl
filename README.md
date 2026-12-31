@@ -120,6 +120,7 @@ For virtual shifting in MyWhoosh, assign its [keyboard shortcuts](https://mywhoo
 Every version lets you:
 
 - Assign different actions to a tap, a double-click, a long press and both buttons together.
+- Assign keyboard shortcuts, except on Android. The desktop apps press real keys. The Chrome extension can only [simulate them](docs/user-guide.md#keyboard-shortcuts), which works on many sites but not all.
 - Save sets of mappings as named profiles, such as one for Netflix and another for Disney+, and switch between them.
 - Try out your mappings in a test mode that doesn't affect what's playing.
 - Adjust the timing, and choose a light or dark theme.

@@ -1,4 +1,5 @@
-import { actions, repeatable, timings, defaults } from "./model.js";
+import { actions, actionLabel, canRepeat, timings, defaults } from "./model.js";
+import { recordShortcut } from "./keys.js";
 export const escapeText = (v) =>
   String(v)
     .replaceAll("&", "&amp;")
@@ -15,20 +16,66 @@ export function options(entries, current) {
 }
 export function summary(c) {
   const button = (sign, m) =>
-    `<div class="mapping"><span class="key" data-key="${sign}">${sign}</span><div>${actions[m.action]}<small>${[m.hold === "longPress" ? `Hold: ${actions[m.alternate]}` : m.hold === "repeat" ? "Repeat" : "Single", m.doubleAction ? "Double: " + actions[m.doubleAction] : ""].filter(Boolean).join(" · ")}</small></div></div>`;
+    `<div class="mapping"><span class="key" data-key="${sign}">${sign}</span><div>${actionLabel(m.action)}<small>${[m.hold === "longPress" ? `Hold: ${actionLabel(m.alternate)}` : m.hold === "repeat" ? "Repeat" : "Single", m.doubleAction ? "Double: " + actionLabel(m.doubleAction) : ""].filter(Boolean).join(" · ")}</small></div></div>`;
   return (
     button("+", c.plus) +
     button("−", c.minus) +
-    (c.combo ? `<div>Both · ${actions[c.combo]}</div>` : "")
+    (c.combo ? `<div>Both · ${actionLabel(c.combo)}</div>` : "")
   );
 }
+const RECORD = "record";
 const entries = Object.entries(actions);
 const optional = [["", "None"], ...entries];
 const select = (label, name, list, current) =>
   `<label class="field">${label}<select name="${name}">${options(list, current)}</select></label>`;
+const actionSelect = (label, name, list, current) =>
+  select(
+    label,
+    name,
+    [
+      ...list,
+      ...(list.some(([value]) => value === current)
+        ? []
+        : [[current, actionLabel(current)]]),
+      [RECORD, "Keyboard shortcut…"],
+    ],
+    current,
+  );
+
+// Swaps the select for a button that captures the next key press.
+function record(select, previous, done) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "primary";
+  button.textContent = "Press the keys now…";
+  function finish(value) {
+    button.onblur = null;
+    button.remove();
+    select.hidden = false;
+    if (![...select.options].some((o) => o.value === value))
+      select.options.add(
+        new Option(actionLabel(value), value),
+        select.options.length - 1,
+      );
+    select.value = value;
+    done();
+  }
+  button.onkeydown = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (["Control", "Alt", "Shift", "Meta"].includes(e.key) || e.repeat) return;
+    const value = recordShortcut(e);
+    if (value) finish(value);
+    else button.textContent = "That key isn’t supported. Try another…";
+  };
+  button.onblur = () => finish(previous);
+  select.hidden = true;
+  select.after(button);
+  button.focus();
+}
 export function mappings(form, config) {
   function button(key, label, m) {
-    return `<fieldset><legend>${label}</legend><div class="grid">${select("Tap", key, entries, m.action)}${select(
+    return `<fieldset><legend>${label}</legend><div class="grid">${actionSelect("Tap", key, entries, m.action)}${select(
       "Hold behavior",
       key + "Hold",
       [
@@ -37,26 +84,45 @@ export function mappings(form, config) {
         ["longPress", "Long press"],
       ],
       m.hold,
-    )}${select("Double-click", key + "Double", optional, m.doubleAction ?? "")}${select("Long-press action", key + "Alt", entries, m.alternate ?? "playPause")}</div></fieldset>`;
+    )}${actionSelect("Double-click", key + "Double", optional, m.doubleAction ?? "")}${actionSelect("Long-press action", key + "Alt", entries, m.alternate ?? "playPause")}</div></fieldset>`;
   }
   form.insertAdjacentHTML(
     "beforeend",
     button("plus", "+ Plus", config.plus) +
       button("minus", "− Minus", config.minus) +
-      select("Both buttons together", "combo", optional, config.combo ?? "") +
+      actionSelect(
+        "Both buttons together",
+        "combo",
+        optional,
+        config.combo ?? "",
+      ) +
+      "<small>Keyboard shortcuts are simulated. They trigger a site’s own shortcuts, but some sites ignore them, and they can’t type text or control Chrome itself.</small>" +
       "<small>Double-click and combination detection delay individual taps. Never hold both buttons for five seconds: this resets the BC2.</small>",
   );
   const f = form.elements;
   function refresh() {
     for (const key of ["plus", "minus"]) {
       const hold = f[key + "Hold"];
-      const blocked = !repeatable.has(f[key].value);
+      const blocked = !canRepeat(f[key].value);
       hold.querySelector('[value="repeat"]').disabled = blocked;
       if (blocked && hold.value === "repeat") hold.value = "single";
       f[key + "Alt"].disabled = hold.value !== "longPress";
     }
   }
-  form.onchange = refresh;
+  const saved = new Map(
+    [...form.querySelectorAll("select")].map((s) => [s, s.value]),
+  );
+  form.onchange = ({ target }) => {
+    if (target.value === RECORD) {
+      record(target, saved.get(target), () => {
+        saved.set(target, target.value);
+        refresh();
+      });
+      return;
+    }
+    saved.set(target, target.value);
+    refresh();
+  };
   refresh();
   function read(key) {
     return {

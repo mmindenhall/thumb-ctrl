@@ -20,7 +20,7 @@ Choose **Edit mappings** on a controller to assign its buttons. Each button has 
 | Repeat | Sends the action right away, then keeps sending it while you hold the button. |
 | Long press | A short press sends the normal action. Holding sends a different action instead. |
 
-**Repeat** isn't available for media controls such as play/pause and next track, except for volume.
+**Repeat** works with keyboard shortcuts, navigation, skipping and volume. It isn't available for other media controls, such as play/pause and next track.
 
 You can also assign an action to a double-click, or to pressing both buttons together. Each of these adds a short delay to single taps, because Thumb Ctrl has to wait to see what you do next. Leave them off if you want fast, repeated taps, such as when skipping commercials.
 
@@ -70,9 +70,25 @@ You'll see the mappings before anything is saved, and an import never replaces a
 - You can close the settings page. The extension keeps its Bluetooth connection in the background.
 - Click the toolbar icon to switch profiles, connect or disconnect. After you disconnect, the extension stays disconnected until you choose **Connect**.
 - Volume actions change the player's volume, not the system volume.
-- Seeking is limited by the player, for example during ads or at the live edge. Next and previous only work on YouTube, YouTube TV and YouTube Music, and only when the player shows those buttons.
+- Seeking is limited by the player, for example during ads or at the live edge. Next and previous only work on YouTube, YouTube TV and YouTube Music, and only when the player shows those buttons. On other sites, try a [keyboard shortcut](#keyboard-shortcuts).
+- Chrome won't start playback on a page you haven't used yet. Click the page once after opening it.
 - Chrome doesn't let extensions control its own pages, such as settings, or the Chrome Web Store.
 - To update, replace the files in the same folder, then click **Reload** on `chrome://extensions`. Your settings are kept.
+
+### Keyboard shortcuts
+
+To assign a site's keyboard shortcut to a button, choose **Keyboard shortcut…** in **Edit mappings**, then press the keys. For example, on YouTube you could use **Shift + N** for the next video, or **M** to mute. This is also worth trying on sites where the extension can't find the player.
+
+Chrome doesn't let extensions press real keys, so these are simulated:
+
+- They trigger shortcuts that belong to the site. Some sites ignore simulated keys.
+- They can't type text, scroll the page or control Chrome itself.
+- They can't switch to full screen, because Chrome requires a real key press or click for that.
+- They go to whatever is selected on the page. If nothing happens, click the player or the page first.
+
+For real key presses on a Mac or PC, use the desktop app.
+
+Profile files with keyboard shortcuts can be shared between the extension and the desktop apps, except for the arrow keys and Home on their own. In the extension, a plain arrow key from a desktop profile becomes skip or volume. Android doesn't support keyboard shortcuts, so those profiles can't be synced with it.
 
 ### Why does it need an experimental setting?
 
@@ -160,7 +176,7 @@ For any other app, disconnect it there or turn off Bluetooth on that device.
 
 **It works in Netflix on my Chromebook, but not in YouTube TV.** YouTube TV is a web app there, so you need the [Chrome extension](../README.md#on-a-chromebook-check-what-kind-of-app-you-have).
 
-**The extension does nothing on a particular site.** Click on the page so that it's the active window, then try again. If that doesn't help, open **Diagnostics** in the extension's settings, where **Recent events** shows what happened to each press. Some sites use players that the extension can't find. If you find one, please [open an issue](https://github.com/mmindenhall/thumb-ctrl/issues). On a Mac or PC, you can use the desktop app with the site's keyboard shortcuts instead.
+**The extension does nothing on a particular site.** Click on the page so that it's the active window, then try again. If that doesn't help, open **Diagnostics** in the extension's settings, where **Recent events** shows what happened to each press. Some sites use players that the extension can't find. For those, try assigning the site's own [keyboard shortcuts](#keyboard-shortcuts). If that doesn't work either, please [open an issue](https://github.com/mmindenhall/thumb-ctrl/issues). On a Mac or PC, you can use the desktop app with the site's keyboard shortcuts instead.
 
 **On a Mac, Accessibility is on but Thumb Ctrl still asks for it.** This can happen after an update to a development build. Remove Thumb Ctrl from the list, add it again and turn it on.
 

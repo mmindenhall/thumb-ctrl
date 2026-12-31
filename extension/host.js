@@ -1,4 +1,4 @@
-import { actions, activeProfile } from "./model.js";
+import { actionLabel, activeProfile } from "./model.js";
 const service = "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
   tx = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 const bt = navigator.bluetooth;
@@ -138,10 +138,10 @@ class Remote {
       record(`${prefix} · ${r.event}`);
       return;
     }
-    this.last = `${r.button} · ${actions[r.action]}`;
+    this.last = `${r.button} · ${actionLabel(r.action)}`;
     if (preview) {
       this.tested++;
-      record(`Test ${prefix} → ${actions[r.action]} #${this.tested}`);
+      record(`Test ${prefix} → ${actionLabel(r.action)} #${this.tested}`);
       return;
     }
     this.sent++;
